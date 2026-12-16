@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.postgres.fields import ArrayField
+from django.urls import reverse
 
 
 class Categorie(models.Model):
@@ -22,6 +23,8 @@ class Categorie(models.Model):
 
     def __str__(self):
         return f"{self.nume}"
+    def get_absolute_url(self):
+        return reverse('categorie', kwargs={'id': self.id})
 
 
 class Brand(models.Model):
@@ -123,6 +126,8 @@ class Produs(models.Model):
     
     def __str__(self):
         return f"{self.nume}"
+    def get_absolute_url(self):
+        return reverse('produs', kwargs={'id': self.id})
 
 class Campanie(models.Model):
     class Meta:

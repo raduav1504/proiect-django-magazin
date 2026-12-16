@@ -1,0 +1,10 @@
+{% extends "baza.html" %}
+
+{% block content %}
+<h1>{{ produs.nume }}</h1>
+<p>{{ produs.descriere }}</p>
+<p>Preț: {{ produs.pret }} lei</p>
+<p>Stoc: {{ produs.stoc }}</p>
+<p>Categorie: {{ produs.categorie }}</p>
+<p>Brand: {{ produs.brand }}</p>
+{% endblock %}

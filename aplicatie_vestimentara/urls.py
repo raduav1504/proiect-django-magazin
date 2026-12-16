@@ -1,5 +1,19 @@
 from django.urls import path, re_path
 from . import views
+from django.contrib.sitemaps import GenericSitemap
+from django.contrib.sitemaps.views import sitemap
+from .models import Categorie
+from .sitemaps import ProdusSitemap, VederiStaticeSitemap
+
+info_categorii = {
+    'queryset': Categorie.objects.all(),
+}
+
+sitemaps = {
+    'produse': ProdusSitemap,
+    'categorii': GenericSitemap(info_categorii, priority=0.6, changefreq='monthly'),
+    'static': VederiStaticeSitemap,
+}
 
 
 urlpatterns = [
@@ -15,4 +29,8 @@ urlpatterns = [
     path("intrebari", views.in_lucru, name="intrebari"),
     re_path(r'^accesare(?P<id>\d+)$', views.accesare, name="accesare"),
     path("interzis", views.interzis, name="interzis"),
+    path("adauga_produs", views.adauga_produs, name="adauga_produs"),
+    path("produs/<int:id>", views.produs, name="produs"),
+    path("categorie/<int:id>", views.categorie, name="categorie"),
+    path("sitemap.xml", sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
 ]

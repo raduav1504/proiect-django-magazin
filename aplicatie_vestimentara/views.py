@@ -1,8 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from datetime import datetime
 from django.contrib import messages
 from django.conf import settings
 import logging
+from .forms import ProdusForm
+from .models import Produs, Categorie
 
 logger = logging.getLogger("aplicatie_vestimentara")
 
@@ -232,3 +234,26 @@ def interzis(request):
         "nr_403": request.session["nr_403"],
         "n_max": settings.N_MAX_403,
     }, status=403)
+    
+def adauga_produs(request):
+    if request.method == 'POST':
+        form = ProdusForm(request.POST)
+        if form.is_valid():
+            produs = form.save(commit=False)
+            pret_achizitie = form.cleaned_data['pret_achizitie']
+            procent_adaos = form.cleaned_data['procent_adaos']
+            produs.pret = round(pret_achizitie * (100 + procent_adaos) / 100, 2)
+            produs.save()
+            messages.success(request, f"Produsul {produs.nume} a fost adaugat cu pretul {produs.pret} lei.")
+            return redirect('adauga_produs')
+    else:
+        form = ProdusForm()
+    return render(request, 'adauga_produs.html', {'form': form})
+
+def produs(request, id):
+    p = Produs.objects.get(id=id)
+    return render(request, "produs.html", {"produs": p})
+
+def categorie(request, id):
+    c = Categorie.objects.get(id=id)
+    return render(request, "categorie.html", {"categorie": c})
