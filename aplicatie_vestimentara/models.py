@@ -4,6 +4,7 @@ from django.contrib.postgres.fields import ArrayField
 
 class Categorie(models.Model):
     class Meta:
+        verbose_name_plural = "Categorii"
         ordering = ['nume']
         constraints = [
             models.CheckConstraint(condition=models.Q(culoare__startswith='#'), name='culoare_hex', violation_error_message="Culoarea trebuie să înceapă cu #."),
@@ -24,6 +25,8 @@ class Categorie(models.Model):
 
 
 class Brand(models.Model):
+    class Meta:
+        verbose_name_plural = "Branduri"
     nume = models.CharField(max_length=50)
     tara_origine = models.CharField(max_length=50, null=True)
     an_infiintare = models.PositiveIntegerField(null=True)
@@ -34,6 +37,8 @@ class Brand(models.Model):
 
 
 class Material(models.Model):
+    class Meta:
+        verbose_name_plural = "Materiale"
     nume = models.CharField(max_length=50)
     natural = models.BooleanField()
     instructiuni_spalare = models.TextField(null=True)
@@ -44,6 +49,7 @@ class Material(models.Model):
 
 class Depozit(models.Model):
     class Meta:
+        verbose_name_plural = "Depozite"
         constraints = [
             models.CheckConstraint(condition=models.Q(capacitate__gt=0), name='capacitate_pozitiva', violation_error_message="Capacitatea trebuie să fie mai mare ca 0."),
         ]
@@ -57,6 +63,7 @@ class Depozit(models.Model):
 
 class Sectiune(models.Model):
     class Meta:
+        verbose_name_plural = "Sectiuni"
         constraints = [
             models.CheckConstraint(condition=models.Q(numar__gte=1) & models.Q(numar__lte=100), name='numar_sectiune', violation_error_message="Numărul secțiunii trebuie să fie între 1 și 100."),
         ]
@@ -71,6 +78,7 @@ class Sectiune(models.Model):
 
 class Produs(models.Model):
     class Meta:
+        verbose_name_plural = "Produse"
         ordering = ['-data_adaugare']
         constraints = [
             models.CheckConstraint(condition=models.Q(pret__gt=0), name='pret_pozitiv', violation_error_message="Prețul trebuie să fie mai mare ca 0."),
