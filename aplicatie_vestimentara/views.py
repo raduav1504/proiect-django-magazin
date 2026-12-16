@@ -1,0 +1,188 @@
+from django.shortcuts import render
+from django.http import HttpResponse
+from datetime import datetime
+
+
+ZILE = ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"]
+LUNI = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie",
+        "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"]
+
+accesari=[]
+class Accesare:
+    contor=1
+    def __init__(self, ip_client, parametri={}, url=""):
+        self.id= Accesare.contor
+        Accesare.contor+=1
+        self.ip_client=ip_client
+        self.parametri=parametri
+        self.url=url
+        self.data=datetime.now()
+
+    def lista_parametri(self):
+        lista=[]
+        for nume, valoare in self.parametri.items():
+            if valoare == "":
+                valoare = None
+            lista.append((nume,valoare))
+        return lista
+
+    def string_url(self):
+        return self.url
+
+    def pagina(self):
+        fara_parametri= self.url.split("?")[0]
+        return fara_parametri.split("/aplicatie_vestimentara")[1]
+    
+    def calculeaza_data(self, format="%A, %-d %B %Y, %H:%M:%S", tip=""):
+        if tip == "zi":
+            format = "%-d %B %Y"
+        elif tip == "timp":
+            format = "%H:%M:%S"
+        format = format.replace("%A", "{zi}").replace("%B", "{luna}")
+        format = format.replace("%-d", str(self.data.day))
+        rezultat = self.data.strftime(format)
+        rezultat = rezultat.replace("{zi}", ZILE[self.data.weekday()])
+        rezultat = rezultat.replace("{luna}", LUNI[self.data.month - 1])
+        return rezultat
+
+    def __str__(self):
+        return (f"id: {self.id}\n"
+                f"ip_client: {self.ip_client}\n"
+                f"string_url: {self.string_url()}\n"
+                f"pagina: {self.pagina()}\n"
+                f"calculeaza_data: {self.calculeaza_data()}\n"
+                f"lista_parametri: {self.lista_parametri()}\n")
+
+
+def index(request):
+    a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
+    accesari.append(a)
+    print(a)
+    return render(request, "index.html")
+
+def info(request):
+    a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
+    accesari.append(a)
+    print(a)
+    tip = request.GET.get("data", "")
+    return render(request, "info.html", {"data": a.calculeaza_data(tip=tip)})
+    
+def log(request):
+    a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
+    accesari.append(a)
+    print(a)
+
+    ultimele=request.GET.get("ultimele")
+    iduri=request.GET.getlist("iduri")
+    dubluri=request.GET.get("dubluri", "false")=="true"
+    eroare=""
+    if iduri:
+        de_afisat=[]
+        vazute=[]
+        for grup in iduri:
+            for bucata in grup.split(","):
+                bucata=bucata.strip()
+                if not bucata.isdigit():
+                    continue
+                id_cerut=int(bucata)
+                if id_cerut in vazute and not dubluri:
+                    continue
+                vazute.append(id_cerut)
+                gasit=False
+                for acc in accesari:
+                    if acc.id==id_cerut:
+                        de_afisat.append(acc)
+                        gasit=True
+                if not gasit:
+                    eroare+=f"Nu exista accesarea cu id-ul {id_cerut}. "
+    elif ultimele is None:
+        de_afisat=accesari
+    elif not ultimele.isdigit():
+        de_afisat=[]
+        eroare="parametrul trebuie sa fie un numar intreg pozitiv"
+    else:
+        n=int(ultimele)
+        if n==0:
+            de_afisat=[]
+        else:
+            de_afisat=accesari[-n:]
+        if n>len(accesari):
+            eroare=f"Exista doar {len(accesari)} accesari fata de {n} accesari cerute"
+
+    tabel=request.GET.get("tabel")
+    coloane_posibile=["id", "ip_client", "url", "parametri", "data"]
+    coloane=[]
+    randuri=[]
+    if tabel:
+        if tabel=="tot":
+            coloane=coloane_posibile
+        else:
+            for col in tabel.split(","):
+                col=col.strip()
+                if col in coloane_posibile:
+                    coloane.append(col)
+                else:
+                    eroare+=f"Coloana {col} nu exista. "
+        for acc in de_afisat:
+            valori={
+                "id": acc.id,
+                "ip_client": acc.ip_client,
+                "url": acc.url,
+                "parametri": acc.lista_parametri(),
+                "data": acc.calculeaza_data(),
+            }
+            rand=[]
+            for col in coloane:
+                rand.append(valori[col])
+            randuri.append(rand)
+
+    numar_pe_pagina={}
+    for acc in accesari:
+        pag=acc.pagina()
+        if pag in numar_pe_pagina:
+            numar_pe_pagina[pag]+=1
+        else:
+            numar_pe_pagina[pag]=1
+    cea_mai_accesata=max(numar_pe_pagina, key=numar_pe_pagina.get)
+    cea_mai_putin_accesata=min(numar_pe_pagina, key=numar_pe_pagina.get)
+
+    numar_accesari=None
+    if request.GET.get("accesari")=="nr":
+        numar_accesari=len(accesari)
+
+    detalii=[]
+    if request.GET.get("accesari")=="detalii":
+        for acc in accesari:
+            detalii.append(acc.calculeaza_data())
+
+    return render(request, "log.html", {
+        "de_afisat": de_afisat,
+        "coloane": coloane,
+        "randuri": randuri,
+        "eroare": eroare,
+        "cea_mai_accesata": cea_mai_accesata,
+        "cea_mai_putin_accesata": cea_mai_putin_accesata,
+        "numar_accesari": numar_accesari,
+        "detalii": detalii,
+        "parametri": a.lista_parametri(),
+    })
+    
+def istoric(request):
+    a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
+    accesari.append(a)
+    print(a)
+    return render(request, "istoric.html")
+
+
+def despre(request):
+    a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
+    accesari.append(a)
+    print(a)
+    return render(request, "despre.html")
+
+def in_lucru(request):
+    a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
+    accesari.append(a)
+    print(a)
+    return render(request, "in_lucru.html")
+

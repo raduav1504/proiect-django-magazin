@@ -1,0 +1,20 @@
+{% extends "baza.html" %}
+{% load static %}
+
+{% block content %}
+<section id="bun-venit">
+    <h2>Despre magazin</h2>
+    <p>Magazin vestimentar online: un site de comerț electronic pentru haine, cu produse organizate pe categorii, coș de cumpărături și comenzi.</p>
+    <img src="{% static 'imagini/magazin.jpg' %}" alt="Magazinul nostru" width="400">
+</section>
+
+<section id="oferte">
+    <h2>Promoții</h2>
+    <p>Reduceri de 20% la toate gecile.</p>
+</section>
+
+<section id="orar">
+    <h2>Orar</h2>
+    <p>Luni - Sâmbătă, 10:00 - 20:00</p>
+</section>
+{% endblock %}

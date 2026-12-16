@@ -1,0 +1,61 @@
+{% extends "baza.html" %}
+
+{% block content %}
+<h1>Log accesări</h1>
+
+{% if coloane %}
+<table>
+    <tr>
+        {% for col in coloane %}
+        <th>{{ col }}</th>
+        {% endfor %}
+    </tr>
+    {% for rand in randuri %}
+    <tr>
+        {% for valoare in rand %}
+        <td>{{ valoare }}</td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<ul>
+    {% for acc in de_afisat %}
+    <li>{{ acc }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+<p>{{ eroare }}</p>
+
+<p>Cea mai putin accesata pagina: {{ cea_mai_putin_accesata }}</p>
+<p>Cea mai accesata pagina: {{ cea_mai_accesata }}</p>
+
+{% if numar_accesari %}
+<section>
+    <h2>Numar accesari</h2>
+    <p>{{ numar_accesari }}</p>
+</section>
+{% endif %}
+
+{% if detalii %}
+<section>
+    <h2>Detalii accesari</h2>
+    <ul>
+        {% for data in detalii %}
+        <li>{{ data }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section>
+    <h2>Parametri</h2>
+    <p>Numar parametri: {{ parametri|length }}</p>
+    <ul>
+        {% for nume, valoare in parametri %}
+        <li>{{ nume }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
