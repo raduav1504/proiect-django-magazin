@@ -50,6 +50,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'aplicatie_vestimentara.middleware.MiddlewareNou',
+    
 ]
 
 ROOT_URLCONF = 'magazin_vestimentar.urls'
@@ -147,3 +148,42 @@ DATE_FIRMA = {
 
 from django.contrib.messages import constants as message_constants
 MESSAGE_LEVEL = message_constants.DEBUG
+N_MAX_403 = 5
+
+import logging
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {funcName} linia {lineno} proces {process:d} {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
+    'filters': {
+        'doar_debug': {'()': 'django.utils.log.CallbackFilter', 'callback': lambda r: r.levelno == logging.DEBUG},
+        'doar_info': {'()': 'django.utils.log.CallbackFilter', 'callback': lambda r: r.levelno == logging.INFO},
+        'doar_warning': {'()': 'django.utils.log.CallbackFilter', 'callback': lambda r: r.levelno == logging.WARNING},
+        'doar_error': {'()': 'django.utils.log.CallbackFilter', 'callback': lambda r: r.levelno == logging.ERROR},
+        'doar_critical': {'()': 'django.utils.log.CallbackFilter', 'callback': lambda r: r.levelno == logging.CRITICAL},
+    },
+    'handlers': {
+        'consola': {'class': 'logging.StreamHandler', 'level': 'WARNING', 'formatter': 'simple'},
+        'fisier_debug': {'class': 'logging.FileHandler', 'filename': BASE_DIR / 'debug.log', 'formatter': 'verbose', 'filters': ['doar_debug']},
+        'fisier_info': {'class': 'logging.FileHandler', 'filename': BASE_DIR / 'info.log', 'formatter': 'verbose', 'filters': ['doar_info']},
+        'fisier_warning': {'class': 'logging.FileHandler', 'filename': BASE_DIR / 'warning.log', 'formatter': 'verbose', 'filters': ['doar_warning']},
+        'fisier_error': {'class': 'logging.FileHandler', 'filename': BASE_DIR / 'error.log', 'formatter': 'verbose', 'filters': ['doar_error']},
+        'fisier_critical': {'class': 'logging.FileHandler', 'filename': BASE_DIR / 'critical.log', 'formatter': 'verbose', 'filters': ['doar_critical']},
+    },
+    'loggers': {
+        'aplicatie_vestimentara': {
+            'handlers': ['consola', 'fisier_debug', 'fisier_info', 'fisier_warning', 'fisier_error', 'fisier_critical'],
+            'level': 'DEBUG',
+        },
+    },
+}

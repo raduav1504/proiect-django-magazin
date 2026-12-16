@@ -14,4 +14,5 @@ urlpatterns = [
     path("livrare", views.in_lucru, name="livrare"),
     path("intrebari", views.in_lucru, name="intrebari"),
     re_path(r'^accesare(?P<id>\d+)$', views.accesare, name="accesare"),
+    path("interzis", views.interzis, name="interzis"),
 ]

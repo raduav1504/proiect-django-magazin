@@ -1,7 +1,10 @@
 from django.shortcuts import render
-from django.http import HttpResponse
 from datetime import datetime
 from django.contrib import messages
+from django.conf import settings
+import logging
+
+logger = logging.getLogger("aplicatie_vestimentara")
 
 ZILE = ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"]
 LUNI = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie",
@@ -32,7 +35,7 @@ class Accesare:
     def pagina(self):
         fara_parametri= self.url.split("?")[0]
         return fara_parametri.split("/aplicatie_vestimentara")[1]
-    
+
     def calculeaza_data(self, format="%A, %-d %B %Y, %H:%M:%S", tip=""):
         if tip == "zi":
             format = "%-d %B %Y"
@@ -59,6 +62,7 @@ def index(request):
     accesari.append(a)
     print(a)
     messages.info(request, "Bine ai venit in magazinul nostru!")
+    logger.debug(f"Pagina principala accesata, accesarea {a.id}")
     return render(request, "index.html")
 
 def info(request):
@@ -67,15 +71,18 @@ def info(request):
     print(a)
     messages.debug(request, f"Accesarea {a.id} a fost inregistrata.")
     tip = request.GET.get("data", "")
+    logger.debug(f"Pagina info ceruta cu data={tip}")
     if tip not in ("", "zi", "timp"):
         messages.warning(request, "Parametrul data poate fi doar zi sau timp.")
+        logger.warning(f"Valoare invalida pentru data: {tip}")
     return render(request, "info.html", {"data": a.calculeaza_data(tip=tip)})
-    
+
 def log(request):
     a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
     accesari.append(a)
     print(a)
     messages.debug(request, f"Numar total de accesari: {len(accesari)}")
+    logger.info("Pagina log a fost accesata")
 
     ultimele=request.GET.get("ultimele")
     iduri=request.GET.getlist("iduri")
@@ -106,6 +113,7 @@ def log(request):
         de_afisat=[]
         eroare="parametrul trebuie sa fie un numar intreg pozitiv"
         messages.error(request, "Parametrul ultimele trebuie sa fie un numar intreg pozitiv.")
+        logger.error(f"Parametrul ultimele invalid: {ultimele}")
     else:
         n=int(ultimele)
         if n==0:
@@ -115,6 +123,7 @@ def log(request):
         if n>len(accesari):
             eroare=f"Exista doar {len(accesari)} accesari fata de {n} accesari cerute"
             messages.warning(request, f"Ai cerut {n} accesari, dar exista doar {len(accesari)}.")
+            logger.warning(f"Cerute {n} accesari, exista {len(accesari)}")
         else:
             messages.success(request, f"Se afiseaza ultimele {n} accesari.")
 
@@ -175,7 +184,7 @@ def log(request):
         "detalii": detalii,
         "parametri": a.lista_parametri(),
     })
-    
+
 def istoric(request):
     a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
     accesari.append(a)
@@ -194,6 +203,7 @@ def in_lucru(request):
     accesari.append(a)
     print(a)
     messages.info(request, "Pagina este inca in lucru.")
+    logger.info(f"Pagina in lucru accesata: {a.pagina()}")
     return render(request, "in_lucru.html")
 
 def accesare(request, id):
@@ -208,4 +218,17 @@ def accesare(request, id):
         messages.success(request, f"Accesarea {id} a fost gasita.")
     else:
         messages.error(request, f"Nu exista accesarea cu id-ul {id}.")
+        logger.error(f"Accesarea {id} nu exista")
     return render(request, "accesare.html", {"acc": gasita, "id": id})
+
+def interzis(request):
+    request.session["nr_403"] = request.session.get("nr_403", 0) + 1
+    logger.critical(f"Acces interzis, incercarea {request.session['nr_403']}")
+    if request.session["nr_403"] > settings.N_MAX_403:
+        logger.critical("Numarul maxim de accesari interzise a fost depasit")
+    return render(request, "403.html", {
+        "titlu": "",
+        "mesaj_personalizat": "Pagina /interzis este folosită doar pentru testarea erorii 403.",
+        "nr_403": request.session["nr_403"],
+        "n_max": settings.N_MAX_403,
+    }, status=403)
