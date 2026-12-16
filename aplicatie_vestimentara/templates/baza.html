@@ -37,6 +37,12 @@
                     </ul>
                 </li>
                 <li><a href="{% url 'cos_virtual' %}">Coș virtual</a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'logout' %}">Logout ({{ user.username }})</a></li>
+                {% else %}
+                <li><a href="{% url 'login' %}">Login</a></li>
+                <li><a href="{% url 'inregistrare' %}">Înregistrare</a></li>
+                {% endif %}
             </ul>
         </nav>
     </header>

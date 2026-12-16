@@ -5,6 +5,8 @@ from django.conf import settings
 import logging
 from .forms import ProdusForm, CustomUserCreationForm
 from .models import Produs, Categorie, Profil
+from django.contrib.auth import login, logout
+from .forms import ProdusForm, CustomUserCreationForm, CustomAuthenticationForm
 
 logger = logging.getLogger("aplicatie_vestimentara")
 
@@ -269,7 +271,27 @@ def inregistrare(request):
             if data_nasterii or adresa or marime_preferata:
                 Profil.objects.create(user=user, data_nasterii=data_nasterii, adresa=adresa, marime_preferata=marime_preferata)
             messages.success(request, "Contul a fost creat.")
-            return redirect('index')
+            return redirect('login')
     else:
         form = CustomUserCreationForm()
     return render(request, "inregistrare.html", {"form": form})
+
+def login_view(request):
+    if request.method == 'POST':
+        form = CustomAuthenticationForm(data=request.POST, request=request)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            if not form.cleaned_data.get('ramane_logat'):
+                request.session.set_expiry(0)
+            else:
+                request.session.set_expiry(24*60*60)
+            return redirect('index')
+    else:
+        form = CustomAuthenticationForm()
+    return render(request, "login.html", {"form": form})
+
+
+def logout_view(request):
+    logout(request)
+    return redirect('index')

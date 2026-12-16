@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from .models import Produs
 from django.contrib.auth.forms import UserCreationForm
 from .models import CustomUser, Profil
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 
 def validare_fara_caractere_speciale(value):
     for c in value:
@@ -105,3 +106,10 @@ class CustomUserCreationForm(UserCreationForm):
         if not oras[0].isupper():
             raise forms.ValidationError("Orasul trebuie sa inceapa cu litera mare.")
         return oras
+    
+class CustomAuthenticationForm(AuthenticationForm):
+    ramane_logat = forms.BooleanField(
+        required=False,
+        initial=False,
+        label='Ramaneti logat o zi'
+    )
