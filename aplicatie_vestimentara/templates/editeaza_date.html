@@ -1,0 +1,13 @@
+{% extends "baza.html" %}
+
+{% block title %}Editează datele{% endblock %}
+
+{% block content %}
+<h2>Editează datele</h2>
+<p>Completează doar câmpurile pe care vrei să le schimbi.</p>
+<form method="post" action="{% url 'editeaza_date' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Salvează</button>
+</form>
+{% endblock %}

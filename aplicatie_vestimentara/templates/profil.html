@@ -1,0 +1,20 @@
+{% extends "baza.html" %}
+
+{% block content %}
+<h2>Profilul meu</h2>
+<p>Username: {{ date_user.username }}</p>
+<p>Prenume: {{ date_user.prenume }}</p>
+<p>Nume: {{ date_user.nume }}</p>
+<p>Email: {{ date_user.email }}</p>
+<p>Telefon: {{ date_user.telefon }}</p>
+<p>Tara: {{ date_user.tara }}</p>
+<p>Oras: {{ date_user.oras }}</p>
+{% if date_user.are_profil %}
+<h3>Date profil</h3>
+<p>Data nasterii: {{ date_user.data_nasterii }}</p>
+<p>Adresa: {{ date_user.adresa }}</p>
+<p>Marime preferata: {{ date_user.marime_preferata }}</p>
+{% endif %}
+<p><a href="{% url 'schimba_parola' %}">Schimbă parola</a></p>
+<p><a href="{% url 'editeaza_date' %}">Editează datele</a></p>
+{% endblock %}

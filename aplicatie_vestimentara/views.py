@@ -3,10 +3,10 @@ from datetime import datetime
 from django.contrib import messages
 from django.conf import settings
 import logging
-from .forms import ProdusForm, CustomUserCreationForm
 from .models import Produs, Categorie, Profil
-from django.contrib.auth import login, logout
-from .forms import ProdusForm, CustomUserCreationForm, CustomAuthenticationForm
+from .forms import ProdusForm, CustomUserCreationForm, CustomAuthenticationForm, EditareUserForm
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import login, logout, update_session_auth_hash
 
 logger = logging.getLogger("aplicatie_vestimentara")
 
@@ -276,6 +276,8 @@ def inregistrare(request):
         form = CustomUserCreationForm()
     return render(request, "inregistrare.html", {"form": form})
 
+
+
 def login_view(request):
     if request.method == 'POST':
         form = CustomAuthenticationForm(data=request.POST, request=request)
@@ -286,7 +288,23 @@ def login_view(request):
                 request.session.set_expiry(0)
             else:
                 request.session.set_expiry(24*60*60)
-            return redirect('index')
+            date_user = {
+                "username": user.username,
+                "prenume": user.first_name,
+                "nume": user.last_name,
+                "email": user.email,
+                "telefon": user.telefon,
+                "tara": user.tara,
+                "oras": user.oras,
+                "are_profil": False,
+            }
+            if hasattr(user, 'profil'):
+                date_user["are_profil"] = True
+                date_user["data_nasterii"] = str(user.profil.data_nasterii)
+                date_user["adresa"] = user.profil.adresa
+                date_user["marime_preferata"] = user.profil.marime_preferata
+            request.session['date_user'] = date_user
+            return redirect('profil')
     else:
         form = CustomAuthenticationForm()
     return render(request, "login.html", {"form": form})
@@ -295,3 +313,66 @@ def login_view(request):
 def logout_view(request):
     logout(request)
     return redirect('index')
+
+def profil(request):
+    date_user = request.session.get('date_user')
+    if not date_user:
+        return redirect('login')
+    return render(request, "profil.html", {"date_user": date_user})
+
+def schimba_parola(request):
+    if request.method == 'POST':
+        form = PasswordChangeForm(user=request.user, data=request.POST)
+        if form.is_valid():
+            form.save()
+            update_session_auth_hash(request, request.user)
+            messages.success(request, 'Parola a fost actualizata')
+            return redirect('profil')
+        else:
+            messages.error(request, 'Exista erori.')
+    else:
+        form = PasswordChangeForm(user=request.user)
+    return render(request, "schimba_parola.html", {"form": form})
+
+def editeaza_date(request):
+    if request.method == 'POST':
+        form = EditareUserForm(request.POST)
+        if form.is_valid():
+            user = request.user
+            user.first_name = form.cleaned_data['prenume'] or user.first_name
+            user.last_name = form.cleaned_data['nume'] or user.last_name
+            user.email = form.cleaned_data['email'] or user.email
+            user.telefon = form.cleaned_data['telefon'] or user.telefon
+            user.tara = form.cleaned_data['tara'] or user.tara
+            user.oras = form.cleaned_data['oras'] or user.oras
+            user.save()
+            if hasattr(user, 'profil'):
+                profil = user.profil
+            else:
+                profil = Profil(user=user)
+            profil.data_nasterii = form.cleaned_data['data_nasterii'] or profil.data_nasterii
+            profil.adresa = form.cleaned_data['adresa'] or profil.adresa
+            profil.marime_preferata = form.cleaned_data['marime_preferata'] or profil.marime_preferata
+            if profil.data_nasterii or profil.adresa or profil.marime_preferata:
+                profil.save()
+            date_user = {
+                "username": user.username,
+                "prenume": user.first_name,
+                "nume": user.last_name,
+                "email": user.email,
+                "telefon": user.telefon,
+                "tara": user.tara,
+                "oras": user.oras,
+                "are_profil": False,
+            }
+            if hasattr(user, 'profil'):
+                date_user["are_profil"] = True
+                date_user["data_nasterii"] = str(user.profil.data_nasterii)
+                date_user["adresa"] = user.profil.adresa
+                date_user["marime_preferata"] = user.profil.marime_preferata
+            request.session['date_user'] = date_user
+            messages.success(request, "Datele au fost actualizate.")
+            return redirect('profil')
+    else:
+        form = EditareUserForm()
+    return render(request, "editeaza_date.html", {"form": form})

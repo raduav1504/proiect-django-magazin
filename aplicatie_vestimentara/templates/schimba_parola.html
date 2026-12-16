@@ -1,0 +1,12 @@
+{% extends "baza.html" %}
+
+{% block title %}Schimbă parola{% endblock %}
+
+{% block content %}
+<h2>Schimbă parola</h2>
+<form method="post" action="{% url 'schimba_parola' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Schimbă parola</button>
+</form>
+{% endblock %}

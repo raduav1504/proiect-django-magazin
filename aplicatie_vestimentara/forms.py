@@ -113,3 +113,14 @@ class CustomAuthenticationForm(AuthenticationForm):
         initial=False,
         label='Ramaneti logat o zi'
     )
+    
+class EditareUserForm(forms.Form):
+    prenume = forms.CharField(required=False)
+    nume = forms.CharField(required=False)
+    email = forms.EmailField(required=False)
+    telefon = forms.CharField(required=False)
+    tara = forms.CharField(required=False)
+    oras = forms.CharField(required=False)
+    data_nasterii = forms.DateField(required=False, label="Data nasterii", help_text="Format: AAAA-LL-ZZ")
+    adresa = forms.CharField(required=False, max_length=200)
+    marime_preferata = forms.ChoiceField(required=False, label="Marime preferata", choices=[("", "---")] + Profil.Marime.choices)
