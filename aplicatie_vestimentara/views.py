@@ -3,8 +3,8 @@ from datetime import datetime
 from django.contrib import messages
 from django.conf import settings
 import logging
-from .forms import ProdusForm
-from .models import Produs, Categorie
+from .forms import ProdusForm, CustomUserCreationForm
+from .models import Produs, Categorie, Profil
 
 logger = logging.getLogger("aplicatie_vestimentara")
 
@@ -257,3 +257,19 @@ def produs(request, id):
 def categorie(request, id):
     c = Categorie.objects.get(id=id)
     return render(request, "categorie.html", {"categorie": c})
+
+def inregistrare(request):
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            data_nasterii = form.cleaned_data['data_nasterii']
+            adresa = form.cleaned_data['adresa']
+            marime_preferata = form.cleaned_data['marime_preferata']
+            if data_nasterii or adresa or marime_preferata:
+                Profil.objects.create(user=user, data_nasterii=data_nasterii, adresa=adresa, marime_preferata=marime_preferata)
+            messages.success(request, "Contul a fost creat.")
+            return redirect('index')
+    else:
+        form = CustomUserCreationForm()
+    return render(request, "inregistrare.html", {"form": form})

@@ -1,7 +1,8 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from .models import Produs
-
+from django.contrib.auth.forms import UserCreationForm
+from .models import CustomUser, Profil
 
 def validare_fara_caractere_speciale(value):
     for c in value:
@@ -77,3 +78,30 @@ class ProdusForm(forms.ModelForm):
             if pret_achizitie * (100 + procent_adaos) / 100 > 5000:
                 raise forms.ValidationError("Prețul final nu poate depăși 5000 de lei.")
         return cleaned_data
+    
+class CustomUserCreationForm(UserCreationForm):
+    data_nasterii = forms.DateField(required=False, label="Data nasterii", help_text="Format: AAAA-LL-ZZ")
+    adresa = forms.CharField(required=False, max_length=200)
+    marime_preferata = forms.ChoiceField(required=False, label="Marime preferata", choices=[("", "---")] + Profil.Marime.choices)
+
+    class Meta:
+        model = CustomUser
+        fields = ("username", "first_name", "last_name", "email", "telefon", "tara", "oras", "password1", "password2")
+
+    def clean_telefon(self):
+        telefon = self.cleaned_data.get('telefon')
+        if not telefon.isdigit() or len(telefon) != 10:
+            raise forms.ValidationError("Telefonul trebuie sa aiba exact 10 cifre.")
+        return telefon
+
+    def clean_tara(self):
+        tara = self.cleaned_data.get('tara')
+        if not tara.replace(" ", "").isalpha():
+            raise forms.ValidationError("Tara trebuie sa contina doar litere.")
+        return tara
+
+    def clean_oras(self):
+        oras = self.cleaned_data.get('oras')
+        if not oras[0].isupper():
+            raise forms.ValidationError("Orasul trebuie sa inceapa cu litera mare.")
+        return oras

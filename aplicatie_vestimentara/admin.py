@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Categorie, Brand, Material, Depozit, Sectiune, Produs, Furnizor, Campanie
-
+from .models import Categorie, Brand, Material, Depozit, Sectiune, Produs, Furnizor, Campanie, CustomUser, Profil
 
 class CategorieAdmin(admin.ModelAdmin):
     fields = ('nume', 'anotimp', 'culoare', 'sigla', 'descriere')
@@ -78,6 +77,8 @@ admin.site.register(Sectiune, SectiuneAdmin)
 admin.site.register(Produs, ProdusAdmin)
 admin.site.register(Furnizor, FurnizorAdmin)
 admin.site.register(Campanie, CampanieAdmin)
+admin.site.register(CustomUser)
+admin.site.register(Profil)
 
 admin.site.site_title = "Admin Magazin Vestimentar"
 admin.site.site_header = "Administrare Magazin Vestimentar"

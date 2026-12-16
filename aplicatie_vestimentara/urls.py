@@ -33,4 +33,5 @@ urlpatterns = [
     path("produs/<int:id>", views.produs, name="produs"),
     path("categorie/<int:id>", views.categorie, name="categorie"),
     path("sitemap.xml", sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
+    path("inregistrare", views.inregistrare, name="inregistrare"),
 ]

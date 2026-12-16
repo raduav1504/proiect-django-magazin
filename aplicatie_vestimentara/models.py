@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.postgres.fields import ArrayField
 from django.urls import reverse
+from django.conf import settings
+from django.contrib.auth.models import AbstractUser
 
 
 class Categorie(models.Model):
@@ -141,3 +143,108 @@ class Campanie(models.Model):
 
     def __str__(self):
         return f"{self.nume}"
+    
+    
+class CustomUser(AbstractUser):
+    telefon = models.CharField(max_length=15)
+    tara = models.CharField(max_length=50)
+    oras = models.CharField(max_length=50)
+
+
+class Profil(models.Model):
+    class Meta:
+        verbose_name_plural = "Profiluri"
+
+    class Marime(models.TextChoices):
+        XS = "XS", "XS"
+        S = "S", "S"
+        M = "M", "M"
+        L = "L", "L"
+        XL = "XL", "XL"
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    data_nasterii = models.DateField(null=True, blank=True)
+    adresa = models.CharField(max_length=200, null=True, blank=True)
+    marime_preferata = models.CharField(max_length=2, choices=Marime.choices, null=True, blank=True)
+
+    def __str__(self):
+        return f"Profil {self.user.username}"
+
+
+class Departament(models.Model):
+    class Meta:
+        verbose_name_plural = "Departamente"
+
+    nume = models.CharField(max_length=100)
+    descriere = models.TextField(null=True, blank=True)
+    sef = models.OneToOneField('Angajat', on_delete=models.SET_NULL, null=True, blank=True, related_name="departament_condus")
+
+    def __str__(self):
+        return self.nume
+
+
+class Angajat(models.Model):
+    class Meta:
+        verbose_name_plural = "Angajati"
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    departament = models.ForeignKey(Departament, on_delete=models.CASCADE)
+    functie = models.CharField(max_length=100)
+    salariu = models.DecimalField(max_digits=8, decimal_places=2)
+    data_angajare = models.DateField()
+
+    def __str__(self):
+        return f"{self.user.username} - {self.functie}"
+
+
+class Comanda(models.Model):
+    class Meta:
+        verbose_name_plural = "Comenzi"
+
+    class Status(models.TextChoices):
+        NOUA = "noua", "Noua"
+        TRIMISA = "trimisa", "Trimisa"
+        LIVRATA = "livrata", "Livrata"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    data_comanda = models.DateField(auto_now_add=True)
+    prin_curier = models.BooleanField(default=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.NOUA)
+    produse = models.ManyToManyField(Produs, through='ProdusComanda')
+
+    def __str__(self):
+        return f"Comanda {self.id}"
+
+
+class ProdusComanda(models.Model):
+    comanda = models.ForeignKey(Comanda, on_delete=models.CASCADE)
+    produs = models.ForeignKey(Produs, on_delete=models.CASCADE)
+    cantitate = models.PositiveIntegerField(default=1)
+
+
+class Review(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    produs = models.ForeignKey(Produs, on_delete=models.CASCADE)
+    nota = models.IntegerField()
+    comentariu = models.TextField()
+    data = models.DateField(auto_now_add=True)
+
+
+class Voucher(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    cod = models.CharField(max_length=20, unique=True)
+    procent = models.IntegerField()
+    data_expirare = models.DateField()
+
+    def __str__(self):
+        return self.cod
+
+
+class Notificare(models.Model):
+    class Meta:
+        verbose_name_plural = "Notificari"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    mesaj = models.TextField()
+    data = models.DateField(auto_now_add=True)
+    citita = models.BooleanField(default=False)
