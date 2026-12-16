@@ -38,3 +38,21 @@ nav li:hover > ul {
         flex-direction: column;
     }
 }
+
+.messages {
+    list-style: none;
+    padding: 0;
+}
+
+.messages li {
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    border-left: 6px solid;
+    border-radius: 4px;
+}
+
+.messages .debug { background-color: #eeeeee; border-color: #777777; font-family: monospace; }
+.messages .info { background-color: #e3f2fd; border-color: #1e88e5; }
+.messages .success { background-color: #e8f5e9; border-color: #43a047; }
+.messages .warning { background-color: #fff8e1; border-color: #f9a825; font-style: italic; }
+.messages .error { background-color: #ffebee; border-color: #e53935; font-weight: bold; }

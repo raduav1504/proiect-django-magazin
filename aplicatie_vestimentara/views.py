@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.http import HttpResponse
 from datetime import datetime
-
+from django.contrib import messages
 
 ZILE = ["Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă", "Duminică"]
 LUNI = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie",
@@ -58,19 +58,24 @@ def index(request):
     a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
     accesari.append(a)
     print(a)
+    messages.info(request, "Bine ai venit in magazinul nostru!")
     return render(request, "index.html")
 
 def info(request):
     a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
     accesari.append(a)
     print(a)
+    messages.debug(request, f"Accesarea {a.id} a fost inregistrata.")
     tip = request.GET.get("data", "")
+    if tip not in ("", "zi", "timp"):
+        messages.warning(request, "Parametrul data poate fi doar zi sau timp.")
     return render(request, "info.html", {"data": a.calculeaza_data(tip=tip)})
     
 def log(request):
     a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
     accesari.append(a)
     print(a)
+    messages.debug(request, f"Numar total de accesari: {len(accesari)}")
 
     ultimele=request.GET.get("ultimele")
     iduri=request.GET.getlist("iduri")
@@ -100,6 +105,7 @@ def log(request):
     elif not ultimele.isdigit():
         de_afisat=[]
         eroare="parametrul trebuie sa fie un numar intreg pozitiv"
+        messages.error(request, "Parametrul ultimele trebuie sa fie un numar intreg pozitiv.")
     else:
         n=int(ultimele)
         if n==0:
@@ -108,6 +114,9 @@ def log(request):
             de_afisat=accesari[-n:]
         if n>len(accesari):
             eroare=f"Exista doar {len(accesari)} accesari fata de {n} accesari cerute"
+            messages.warning(request, f"Ai cerut {n} accesari, dar exista doar {len(accesari)}.")
+        else:
+            messages.success(request, f"Se afiseaza ultimele {n} accesari.")
 
     tabel=request.GET.get("tabel")
     coloane_posibile=["id", "ip_client", "url", "parametri", "data"]
@@ -184,6 +193,7 @@ def in_lucru(request):
     a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
     accesari.append(a)
     print(a)
+    messages.info(request, "Pagina este inca in lucru.")
     return render(request, "in_lucru.html")
 
 def accesare(request, id):
@@ -194,5 +204,8 @@ def accesare(request, id):
     for acc in accesari:
         if acc.id==int(id):
             gasita=acc
+    if gasita:
+        messages.success(request, f"Accesarea {id} a fost gasita.")
+    else:
+        messages.error(request, f"Nu exista accesarea cu id-ul {id}.")
     return render(request, "accesare.html", {"acc": gasita, "id": id})
-
