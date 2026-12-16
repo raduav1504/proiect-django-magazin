@@ -1,0 +1,16 @@
+{% extends "baza.html" %}
+
+{% block content %}
+{% if acc %}
+<h1>Accesarea {{ acc.id }}</h1>
+<ul>
+    <li>IP: {{ acc.ip_client }}</li>
+    <li>URL: {{ acc.url }}</li>
+    <li>Pagina: {{ acc.pagina }}</li>
+    <li>Data: {{ acc.calculeaza_data }}</li>
+    <li>Parametri: {{ acc.lista_parametri }}</li>
+</ul>
+{% else %}
+<p>Nu exista accesarea cu id-ul {{ id }}.</p>
+{% endif %}
+{% endblock %}

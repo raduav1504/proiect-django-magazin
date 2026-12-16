@@ -186,3 +186,13 @@ def in_lucru(request):
     print(a)
     return render(request, "in_lucru.html")
 
+def accesare(request, id):
+    a=Accesare(request.ip_client, request.GET, request.build_absolute_uri())
+    accesari.append(a)
+    print(a)
+    gasita=None
+    for acc in accesari:
+        if acc.id==int(id):
+            gasita=acc
+    return render(request, "accesare.html", {"acc": gasita, "id": id})
+
