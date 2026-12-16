@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block branding %}
+<h1 id="site-name"><img src="{% static 'imagini/logo.png' %}" height="40"> {{ site_header }}</h1>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    :root, html[data-theme="light"] {
+        --body-bg: #f4f8f6;
+        --header-bg: #2f4f4f;
+        --breadcrumbs-bg: #4a7a7a;
+        --selected-row: #fff3c4;
+    }
+    #nav-sidebar { background-color: #e3eeea; }
+</style>
+{% endblock %}
