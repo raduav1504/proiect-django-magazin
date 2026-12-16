@@ -74,6 +74,17 @@ class Sectiune(models.Model):
 
     def __str__(self):
         return f"{self.depozit} - sectiunea {self.numar}"
+    
+class Furnizor(models.Model):
+    class Meta:
+        verbose_name_plural = "Furnizori"
+
+    nume = models.CharField(max_length=50)
+    email = models.EmailField()
+    telefon = models.CharField(max_length=15)
+
+    def __str__(self):
+        return f"{self.nume}"
 
 
 class Produs(models.Model):
@@ -105,9 +116,23 @@ class Produs(models.Model):
     marimi = ArrayField(models.CharField(max_length=5), default=list, blank=True, help_text="Mărimile disponibile, separate prin virgulă, de exemplu S,M,L,XL.")
     categorie = models.ForeignKey(Categorie, on_delete=models.CASCADE)
     brand = models.ForeignKey(Brand, on_delete=models.CASCADE)
+    furnizor = models.ForeignKey(Furnizor, on_delete=models.SET_NULL, null=True, blank=True)
     materiale = models.ManyToManyField(Material)
     sectiuni = models.ManyToManyField(Sectiune)
     imagine = models.ImageField(upload_to='produse/', null=True, blank=True)
     
+    def __str__(self):
+        return f"{self.nume}"
+
+class Campanie(models.Model):
+    class Meta:
+        verbose_name_plural = "Campanii"
+
+    nume = models.CharField(max_length=100)
+    data_inceput = models.DateField()
+    data_sfarsit = models.DateField()
+    buget = models.DecimalField(max_digits=10, decimal_places=2)
+    produse = models.ManyToManyField(Produs, blank=True)
+
     def __str__(self):
         return f"{self.nume}"
